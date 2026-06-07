@@ -44,7 +44,6 @@ export function JobCard({ job, onSelectJob, onSaveJob }: { job: Job; onSelectJob
         if (data.full_text && !data.full_text.startsWith("Error")) {
           setFullDesc(data.full_text);
         } else {
-          // If scraping failed but we have a snippet, keep the snippet but flag it
           if (data.full_text?.startsWith("Error")) setIsError(true);
         }
       } catch (e) {
@@ -57,7 +56,7 @@ export function JobCard({ job, onSelectJob, onSaveJob }: { job: Job; onSelectJob
   };
 
   return (
-    <Card className="transition-all hover:border-primary/50 hover:shadow-md">
+    <Card className="transition-all hover:border-primary/50 hover:shadow-md flex flex-col h-full">
       <CardHeader className="pb-3">
         <div className="flex justify-between items-start gap-4">
           <div>
@@ -85,17 +84,14 @@ export function JobCard({ job, onSelectJob, onSaveJob }: { job: Job; onSelectJob
         </div>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="flex-1">
         {!expanded &&
-
           <p className="text-sm text-muted-foreground line-clamp-2">
             {job.description || "No description provided."}
           </p>
         }
 
-
-        {/* Full description (expandable) */}
-        {(job.description && job.description.length > 180) || expanded ? (
+        {((job.description && job.description.length > 180) || expanded) && (
           <>
             {expanded && (
               <div className="mt-3 text-sm text-muted-foreground whitespace-pre-wrap border-t pt-3 max-h-72 overflow-y-auto custom-scrollbar relative">
@@ -133,10 +129,10 @@ export function JobCard({ job, onSelectJob, onSaveJob }: { job: Job; onSelectJob
               {isLoadingFull && <Loader2 className="w-3 h-3 animate-spin ml-1" />}
             </Button>
           </>
-        ) : null}
+        )}
       </CardContent>
 
-      <CardFooter className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-muted/10 pt-4 px-4 pb-4 md:pb-3">
+      <CardFooter className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-muted/10 pt-4 px-4 pb-4 md:pb-3 mt-auto">
         <div className="flex gap-4 items-center w-full md:w-auto">
           <a
             href={job.job_url}
@@ -168,9 +164,9 @@ export function JobCard({ job, onSelectJob, onSaveJob }: { job: Job; onSelectJob
 export function JobList({ jobs, onSelectJob, onSaveJob, isLoading }: JobListProps) {
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 h-full flex flex-col">
         {[1, 2, 3].map((i) => (
-          <Card key={i} className="animate-pulse">
+          <Card key={i} className="animate-pulse flex-1 min-h-[140px]">
             <CardHeader className="h-24 bg-muted/50 rounded-t-xl" />
             <CardContent className="h-16" />
           </Card>
@@ -181,8 +177,8 @@ export function JobList({ jobs, onSelectJob, onSaveJob, isLoading }: JobListProp
 
   if (!jobs || jobs.length === 0) {
     return (
-      <div className="text-center p-8 border rounded-xl bg-muted/20">
-        <Briefcase className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+      <div className="text-center p-8 border rounded-xl bg-muted/20 h-full flex flex-col justify-center items-center">
+        <Briefcase className="w-12 h-12 text-muted-foreground mb-4" />
         <h3 className="text-lg font-medium">No jobs found</h3>
         <p className="text-muted-foreground">Upload your CV to find matching opportunities.</p>
       </div>
@@ -190,9 +186,11 @@ export function JobList({ jobs, onSelectJob, onSaveJob, isLoading }: JobListProp
   }
 
   return (
-    <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+    <div className="h-full max-h-full overflow-y-auto pr-2 custom-scrollbar flex flex-col space-y-4">
       {jobs.map((job, idx) => (
-        <JobCard key={job.id || idx} job={job} onSelectJob={onSelectJob} onSaveJob={onSaveJob} />
+        <div key={job.id || idx} className="shrink-0">
+          <JobCard job={job} onSelectJob={onSelectJob} onSaveJob={onSaveJob} />
+        </div>
       ))}
     </div>
   );

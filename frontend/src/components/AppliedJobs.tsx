@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Building, ExternalLink, Calendar, TrendingUp, Trophy, XCircle, Clock, BarChart3, Trash2, Loader2 } from 'lucide-react';
+import { Building, ExternalLink, Calendar, TrendingUp, Trophy, XCircle, Clock, BarChart3, Trash2, Loader2, Check, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { format } from 'date-fns';
 import {
@@ -72,6 +72,7 @@ export function AppliedJobs() {
     const [jobs, setJobs] = useState<AppliedJob[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [updatingId, setUpdatingId] = useState<number | null>(null);
+    const [deletingId, setDeletingId] = useState<number | null>(null);
 
     useEffect(() => {
         const fetchJobs = async () => {
@@ -114,7 +115,10 @@ export function AppliedJobs() {
     };
 
     const handleDeleteJob = async (jobId: number) => {
-        if (!confirm("Are you sure you want to remove this job from your tracker?")) return;
+        if (deletingId !== jobId) {
+            setDeletingId(jobId);
+            return;
+        }
 
         setUpdatingId(jobId);
         try {
@@ -125,6 +129,7 @@ export function AppliedJobs() {
 
             if (error) throw error;
             setJobs(prev => prev.filter(j => j.id !== jobId));
+            setDeletingId(null);
         } catch (err) {
             console.error("Failed to delete job:", err);
             alert("Errors deleting job. Please try again.");
@@ -159,20 +164,56 @@ export function AppliedJobs() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {jobs.map((job) => {
                     const statusClass = STATUS_COLORS[job.status] || 'bg-gray-100 text-gray-600';
+                    const isConfirmingDelete = deletingId === job.id;
+
                     return (
-                        <Card key={job.id} className="hover:shadow-md transition-shadow group">
+                        <Card key={job.id} className="hover:shadow-md transition-shadow group relative">
                             <CardHeader className="pb-2">
                                 <div className="flex justify-between items-start gap-2">
                                     <CardTitle className="text-base leading-snug line-clamp-2">{job.job_title}</CardTitle>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 hover:bg-transparent transition-opacity"
-                                        onClick={() => handleDeleteJob(job.id)}
-                                        disabled={updatingId === job.id}
-                                    >
-                                        {updatingId === job.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                                    </Button>
+                                    
+                                    <div className="flex items-center gap-1 shrink-0">
+                                        {isConfirmingDelete ? (
+                                            <div className="flex items-center gap-1 bg-muted px-1.5 py-0.5 rounded-md animate-in fade-in zoom-in-95 duration-150">
+                                                <span className="text-[10px] font-medium text-muted-foreground px-1">Clear?</span>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                    onClick={() => handleDeleteJob(job.id)}
+                                                    disabled={updatingId === job.id}
+                                                    title="Confirm Delete"
+                                                >
+                                                    {updatingId === job.id ? (
+                                                        <Loader2 className="w-3 h-3 animate-spin" />
+                                                    ) : (
+                                                        <Check className="w-3.5 h-3.5" />
+                                                    )}
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-6 w-6 text-muted-foreground hover:bg-secondary"
+                                                    onClick={() => setDeletingId(null)}
+                                                    disabled={updatingId === job.id}
+                                                    title="Cancel"
+                                                >
+                                                    <X className="w-3.5 h-3.5" />
+                                                </Button>
+                                            </div>
+                                        ) : (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-muted-foreground hover:text-destructive md:opacity-0 group-hover:opacity-100 hover:bg-transparent transition-opacity"
+                                                onClick={() => handleDeleteJob(job.id)}
+                                                disabled={updatingId === job.id}
+                                                title="Remove job"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </Button>
+                                        )}
+                                    </div>
                                 </div>
                                 <CardDescription className="flex items-center gap-1 mt-1">
                                     <Building className="w-3.5 h-3.5" /> {job.company}

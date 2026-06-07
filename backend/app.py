@@ -43,7 +43,8 @@ allowed_origins = [
     "http://localhost:5173",
     "http://localhost:3000",
     "https://mentorsync-swart.vercel.app",
-    "https://mentorsyncai.gentlemansolutions.com"
+    "https://mentorsyncai.gentlemansolutions.com",
+    "https://mentorsync.gentlemansolutions.com"
 ]
 
 CORS(app, resources={

@@ -541,7 +541,7 @@ const Index = () => {
         )}
 
         {step === 'JOBS' && (
-          <div className="flex flex-col h-[100dvh]">
+          <div className="flex flex-col h-[100%]">
               {/* Header Section */}
               <div className="flex flex-col gap-4 mb-4">
                 <div className="flex items-center justify-between gap-2">
